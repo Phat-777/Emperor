@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMPEROR - SUPREME SYSTEM</title>
+    
+    <!-- SEO Meta Tags เพื่อให้ค้นหาเจอง่ายขึ้น -->
+    <meta name="description" content="EMPEROR - The Supreme AI Video Creator Hub">
+    <meta name="keywords" content="EMPEROR, AI, Video, History, Skeletons">
+    <meta name="author" content="EMPEROR-TEAM">
+
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background-color: #000; overflow: hidden; font-family: 'Segoe UI', sans-serif; }
+        #space-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+
+        /* แถบเมนูด้านบน */
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%; height: 70px;
+            display: flex; justify-content: flex-end; align-items: center;
+            padding: 0 30px; box-sizing: border-box; z-index: 100;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), transparent);
+        }
+
+        .nav-btn {
+            color: #ffffff; background: transparent; border: 1px solid #ffffff;
+            padding: 8px 18px; margin-left: 15px; cursor: pointer;
+            font-weight: bold; text-transform: uppercase; transition: 0.3s;
+            letter-spacing: 1px; font-size: 0.8rem;
+        }
+
+        .nav-btn:hover { background: #ffffff; color: #000; box-shadow: 0 0 15px #ffffff; }
+
+        /* โลโก้ EMPEROR - ขาวคอมมิคเรืองแสง */
+        .main-content {
+            position: relative; z-index: 10; height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .logo {
+            color: #ffffff; 
+            font-size: 5rem; 
+            font-weight: 900;
+            letter-spacing: 25px; 
+            margin: 0;
+            user-select: none;
+            /* สไตล์เงาขาวแบบ Comic */
+            text-shadow: 
+                0 0 5px #ffffff,
+                0 0 15px #ffffff,
+                0 0 30px rgba(255, 255, 255, 0.5),
+                5px 5px 0px rgba(0, 0, 0, 0.9);
+        }
+
+        #user-tag { color: #fff; margin-top: 15px; font-size: 0.9rem; letter-spacing: 5px; opacity: 0.6; }
+
+        /* หน้าจอ Pop-up (Modal) */
+        .modal {
+            display: none; position: fixed; z-index: 200; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.85);
+            justify-content: center; align-items: center;
+        }
+
+        .modal-content {
+            background: #0a0a0a; border: 1px solid #ffffff; padding: 30px;
+            width: 300px; text-align: center; box-shadow: 0 0 30px rgba(255,255,255,0.1);
+        }
+
+        input {
+            background: #000; border: 1px solid #333; color: #ffffff;
+            padding: 12px; margin: 10px 0; width: 100%; box-sizing: border-box; outline: none;
+        }
+        input:focus { border-color: #ffffff; }
+    </style>
+</head>
+<body>
+
+    <canvas id="space-canvas"></canvas>
+
+    <div class="navbar">
+        <span id="welcome-text" style="color: #ffffff; font-size: 0.8rem; margin-right: 15px; display: none;"></span>
+        <button class="nav-btn" onclick="openModal('login')">เข้าสู่ระบบ</button>
+        <button class="nav-btn" onclick="openModal('register')">สมัครสมาชิก</button>
+    </div>
+
+    <div class="main-content">
+        <h1 class="logo">EMPEROR</h1>
+        <div id="user-tag">SUPREME COMMAND AUTHORIZED</div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-title" style="color: #ffffff; margin-bottom: 20px;">ACCESS</h2>
+            <input type="text" id="username" placeholder="USERNAME">
+            <input type="password" id="password" placeholder="PASSWORD">
+            <button class="nav-btn" id="action-btn" style="width: 100%; margin: 15px 0 0 0;"></button>
+            <button onclick="closeModal()" style="background: none; border: none; color: #555; cursor: pointer; margin-top: 15px;">ยกเลิก</button>
+            <p id="msg" style="font-size: 0.7rem; margin-top: 10px;"></p>
+        </div>
+    </div>
+
+    <script>
+        // --- ระบบจัดการสมาชิก (localStorage) ---
+        let currentMode = '';
+
+        function openModal(mode) {
+            currentMode = mode;
+            document.getElementById('auth-modal').style.display = 'flex';
+            document.getElementById('modal-title').innerText = mode === 'login' ? 'USER LOGIN' : 'CREATE ACCOUNT';
+            document.getElementById('action-btn').innerText = mode === 'login' ? 'ENTER' : 'CONFIRM';
+            document.getElementById('action-btn').onclick = () => handleAuth(mode);
+        }
+
+        function closeModal() {
+            document.getElementById('auth-modal').style.display = 'none';
+            document.getElementById('msg').innerText = '';
+        }
+
+        function handleAuth(type) {
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            const msg = document.getElementById('msg');
+
+            if (!user || !pass) {
+                msg.style.color = "red"; msg.innerText = "กรุณากรอกข้อมูลให้ครบ";
+                return;
+            }
+
+            if (type === 'register') {
+                localStorage.setItem(`user_${user}`, pass);
+                msg.style.color = "#ffffff"; msg.innerText = "ลงทะเบียนสำเร็จ เรียบร้อยแล้วท่านจักรพรรดิ";
+            } else {
+                const saved = localStorage.getItem(`user_${user}`);
+                if (saved && saved === pass) {
+                    sessionStorage.setItem('active_user', user);
+                    location.reload();
+                } else {
+                    msg.style.color = "red"; msg.innerText = "รหัสผ่านไม่ถูกต้อง";
+                }
+            }
+        }
+
+        window.onload = () => {
+            const active = sessionStorage.getItem('active_user');
+            if (active) {
+                document.getElementById('welcome-text').innerText = `COMMANDER, ${active.toUpperCase()}`;
+                document.getElementById('welcome-text').style.display = 'inline';
+                document.querySelectorAll('.nav-btn').forEach(b => b.style.display = 'none');
+                
+                const logout = document.createElement('button');
+                logout.className = 'nav-btn'; logout.innerText = 'ปิดระบบ (LOGOUT)';
+                logout.onclick = () => { sessionStorage.clear(); location.reload(); };
+                document.querySelector('.navbar').appendChild(logout);
+            }
+        };
+
+        // --- แอนิเมชันพื้นหลังอวกาศ ---
+        const canvas = document.getElementById('space-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, stars = [];
+
+        function init() {
+            width = window.innerWidth; height = window.innerHeight;
+            canvas.width = width; canvas.height = height;
+            stars = [];
+            for (let i = 0; i < 400; i++) {
+                stars.push({
+                    x: Math.random() * width - width / 2,
+                    y: Math.random() * height - height / 2,
+                    z: Math.random() * width
+                });
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = "white";
+            for (let i = 0; i < 400; i++) {
+                let s = stars[i];
+                s.z -= 2;
+                if (s.z <= 0) s.z = width;
+                let sx = (s.x / s.z) * width + width / 2;
+                let sy = (s.y / s.z) * height + height / 2;
+                let size = (1 - s.z / width) * 3;
+                ctx.beginPath();
+                ctx.arc(sx, sy, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', init);
+        init();
+        draw();
+    </script>
+</body>
+</html>
